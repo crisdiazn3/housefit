@@ -142,6 +142,28 @@ input,select,textarea,button{font-family:'Inter',sans-serif;}
 .nsl-toggle{cursor:pointer;user-select:none;padding:6px 8px;margin-top:4px;}
 .nsl-toggle:hover{color:var(--tx2);}
 .nsec{margin-bottom:2px;}
+/* Mi Pauta alumno: acordeon */
+.avx{background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r2);margin-bottom:8px;overflow:hidden;scroll-margin-top:64px;transition:border-color .15s;}
+.avx.open{border-color:var(--bd3);}
+.avx-h{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;user-select:none;}
+.avx-main{flex:1;min-width:0;}
+.avx-n{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.avx-sub{font-family:'DM Mono',monospace;font-size:11px;color:var(--tx3);margin-top:2px;}
+.avx-b{font-family:'DM Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:.06em;padding:3px 7px;border-radius:6px;border:1px solid var(--bd2);color:var(--tx3);white-space:nowrap;flex-shrink:0;}
+.avx-b.ok{color:var(--ac);border-color:rgba(61,255,160,.3);background:var(--ac2);}
+.avx-b.wait{color:var(--am);border-color:rgba(255,184,48,.4);background:rgba(255,184,48,.1);}
+.avx-chev{color:var(--tx3);font-size:18px;line-height:1;transition:transform .18s;flex-shrink:0;}
+.avx.open .avx-chev{transform:rotate(90deg);color:var(--ac);}
+.avx-body{display:none;padding:0 14px 14px;}
+.avx.open .avx-body{display:block;animation:avxIn .18s ease;}
+@keyframes avxIn{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:none;}}
+/* Sidebar profe: secciones desplegables */
+.nsec-body{overflow:hidden;max-height:700px;opacity:1;margin-left:10px;padding-left:8px;border-left:2px solid var(--ac);transition:max-height .26s ease,opacity .2s ease,visibility 0s linear 0s,border-color .2s;}
+.nsec.nsec-cerrada .nsec-body{max-height:0;opacity:0;visibility:hidden;border-left-color:transparent;transition:max-height .26s ease,opacity .15s ease,visibility 0s linear .26s,border-color .2s;}
+.nsec:not(.nsec-cerrada) > .nsl-toggle{color:var(--ac);background:var(--ac2);border-radius:6px;}
+.nsec.nsec-cerrada > .nsl-toggle{color:var(--tx3);}
+.sbnav.no-anim *{transition:none !important;}
+
 .nb{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:8px;cursor:pointer;font-size:12px;color:var(--tx2);transition:all .12s;border:1px solid transparent;background:none;width:100%;text-align:left;margin-bottom:2px;}
 .nb:hover{background:var(--bg3);color:var(--tx);}
 .nb.on{background:var(--ac2);border-color:rgba(61,255,160,.15);color:var(--ac);font-weight:500;}
@@ -553,8 +575,8 @@ input,select,textarea,button{font-family:'Inter',sans-serif;}
           <button type="button" class="btn bg sm" style="padding:2px 8px;font-size:10px;" onclick="document.getElementById('ej-r').value='Fallo'">Fallo</button>
           <button type="button" class="btn bg sm" style="padding:2px 8px;font-size:10px;" onclick="document.getElementById('ej-r').value='RIR 1'">RIR 1</button>
         </div></div>
-      <div class="fg"><label class="fl">Peso kg</label><input class="fi" id="ej-p" type="number" min="0" step="0.5" placeholder="60"></div>
-      <div class="fg"><label class="fl">Intervalo</label><input class="fi" id="ej-i" type="number" min="0" step="0.5" placeholder="2.5"></div>
+      <div class="fg"><label class="fl">Peso kg</label><input class="fi" id="ej-p" type="number" min="0" step="any" inputmode="decimal" placeholder="60"></div>
+      <div class="fg"><label class="fl">Intervalo</label><input class="fi" id="ej-i" type="number" min="0" step="any" inputmode="decimal" placeholder="Vacio: lo define el alumno"></div>
       <div class="fg"><label class="fl">Desc. s</label><input class="fi" id="ej-d" type="number" min="0" step="15" placeholder="90"></div>
     </div>
     <div class="fg" style="margin-bottom:8px;"><label class="fl">Biserie / Triserie</label><select class="fs" id="ej-g"><option value="">Sin agrupar</option><option value="A">Grupo A</option><option value="B">Grupo B</option><option value="C">Grupo C</option><option value="D">Grupo D</option><option value="E">Grupo E</option><option value="F">Grupo F</option><option value="G">Grupo G</option><option value="H">Grupo H</option></select></div>
@@ -643,7 +665,7 @@ input,select,textarea,button{font-family:'Inter',sans-serif;}
   <div class="modal" style="width:380px;">
     <div class="mt">Ajustar peso real</div>
     <div style="font-size:11px;color:var(--tx2);margin-bottom:10px;" id="ap-info"></div>
-    <div class="fg" style="margin-bottom:8px;"><label class="fl">Peso real (kg)</label><input class="fi" id="ap-peso" type="number" step="0.5" inputmode="decimal"></div>
+    <div class="fg" style="margin-bottom:8px;"><label class="fl">Peso real (kg)</label><input class="fi" id="ap-peso" type="number" step="any" inputmode="decimal"></div>
     <div style="font-size:10px;color:var(--tx3);margin-bottom:8px;">Las semanas anteriores no se ven afectadas.</div>
     <div class="mf">
       <button class="btn bg sm" onclick="closeM('m-ajustar-peso')">Cancelar</button>
@@ -739,8 +761,8 @@ input,select,textarea,button{font-family:'Inter',sans-serif;}
           <button type="button" class="btn bg sm" style="padding:2px 8px;font-size:10px;" onclick="document.getElementById('edit-r').value='Fallo'">Fallo</button>
           <button type="button" class="btn bg sm" style="padding:2px 8px;font-size:10px;" onclick="document.getElementById('edit-r').value='RIR 1'">RIR 1</button>
         </div></div>
-      <div class="fg"><label class="fl">Peso kg</label><input class="fi" id="edit-p" type="number" min="0" step="0.5"></div>
-      <div class="fg"><label class="fl">Intervalo</label><input class="fi" id="edit-i" type="number" min="0" step="0.5"></div>
+      <div class="fg"><label class="fl">Peso kg</label><input class="fi" id="edit-p" type="number" min="0" step="any" inputmode="decimal"></div>
+      <div class="fg"><label class="fl">Intervalo</label><input class="fi" id="edit-i" type="number" min="0" step="any" inputmode="decimal" placeholder="Vacio: lo define el alumno"></div>
       <div class="fg"><label class="fl">Desc. s</label><input class="fi" id="edit-d" type="number" min="0" step="15"></div>
     </div>
     <div class="fg" style="margin-bottom:8px;"><label class="fl">Biserie / Triserie / Circuito</label><select class="fs" id="edit-g"><option value="">Sin agrupar</option><option value="A">Grupo A</option><option value="B">Grupo B</option><option value="C">Grupo C</option><option value="D">Grupo D</option><option value="E">Grupo E</option><option value="F">Grupo F</option><option value="G">Grupo G</option><option value="H">Grupo H</option></select></div>
@@ -1434,8 +1456,6 @@ function checkResumenSesion(a, di, si) {
   var dia = (a.dias_plan && a.dias_plan[di]) ? a.dias_plan[di] : {};
   var ejs = dia.ejercicios ? Object.values(dia.ejercicios) : [];
   if (!ejs.length) return;
-  // Add cardio final at end of html
-  if (cardioFinalHTML) html += cardioFinalHTML;
   var total = ejs.length;
   var done = ejs.filter(function(e) { return e.perc && e.perc[si] != null; }).length;
   if (done < total) return;
@@ -1539,7 +1559,7 @@ window.applyIAPauta = async function() {
       ejercicios[key] = {
         nombre: ej.nombre, musculo: ej.musculo,
         series: ej.series, reps: ej.reps,
-        peso: ej.peso || 0, intervalo: ej.intervalo || 2.5,
+        peso: ej.peso || 0, intervalo: ej.intervalo || '',
         descanso: ej.descanso || 90,
         obs: ej.obs || '', grupo: null, perc: {}
       };
@@ -1861,6 +1881,7 @@ function renderEmpty() {
 }
 
 // PROGRESION
+function r3(x) { return Math.round(x * 1000) / 1000; }
 function calcPre(pre) {
   return ['sueno','estres','ayuno','sobre','dolor'].reduce(function(s, k) { return s + (pre && pre[k] ? 1 : 0); }, 0);
 }
@@ -1894,7 +1915,7 @@ function calcSem(ej, si, a, di) {
     }
     else if (p === 2) { dr = 2; }
     else if (p === 3) { dr = 1; }
-    else if (p === 4) { dr = -1; }
+    else if (p === 4) { dr = 0; }
     else if (p === 5) { dr = -2; dp = -1; }
     if (a && di != null) {
       var pre = (a.dias_plan && a.dias_plan[di] && a.dias_plan[di].pre && a.dias_plan[di].pre[s]) ? a.dias_plan[di].pre[s] : null;
@@ -1905,7 +1926,7 @@ function calcSem(ej, si, a, di) {
     }
     if (!repsEsTexto) reps = Math.max(1, reps + dr);
     if (peso === 0) dp = 0;
-    peso = Math.max(0, parseFloat((peso + dp * iv).toFixed(1)));
+    peso = Math.max(0, r3(peso + dp * iv));
     // Si el profe fijo manualmente el peso real de la semana siguiente, usarlo como nueva base
     var nextWeekIdx = s + 1;
     if (ej.pesoOverride && ej.pesoOverride[nextWeekIdx] !== undefined && ej.pesoOverride[nextWeekIdx] !== null) {
@@ -1925,7 +1946,7 @@ function calcSem(ej, si, a, di) {
       series = Math.max(1, Math.round(ej.series * 0.6));
     }
   }
-  return { reps: reps, peso: parseFloat(peso.toFixed(1)), series: series };
+  return { reps: reps, peso: r3(peso), series: series };
 }
 
 function getTrend(ej, a, di) {
@@ -2167,7 +2188,7 @@ function rDiaProfe(a) {
         var ajHTML = '';
         if (si > 0 && si < 5) {
           var prev = calcSem(ej, si-1, a, S.dia);
-          var dr = cs.reps - prev.reps, dp = parseFloat((cs.peso - prev.peso).toFixed(1));
+          var dr = cs.reps - prev.reps, dp = r3(cs.peso - prev.peso);
           if (dr > 0) ajHTML += '<span style="color:var(--ac);font-size:10px;">+' + dr + 'r </span>';
           if (dr < 0) ajHTML += '<span style="color:var(--rd);font-size:10px;">' + dr + 'r </span>';
           if (dp > 0) ajHTML += '<span style="color:var(--ac);font-size:10px;">+' + dp + 'kg</span>';
@@ -2185,8 +2206,8 @@ function rDiaProfe(a) {
         var s0inp = si === 0 ? ('<div style="display:grid;grid-template-columns:1fr 1fr;gap:3px;font-size:9px;color:var(--tx3);">' +
           '<span>Ser:</span><input class="fi-sm" type="number" value="' + ej.series + '" onchange="updEj(\'' + S.aid + '\',' + S.dia + ',\'' + ejId + '\',\'series\',this.value)">' +
           '<span>Reps:</span><input class="fi-sm" type="number" value="' + ej.reps + '" onchange="updEj(\'' + S.aid + '\',' + S.dia + ',\'' + ejId + '\',\'reps\',this.value)">' +
-          '<span>Peso:</span><input class="fi-sm" type="number" step="0.5" value="' + ej.peso + '" onchange="updEj(\'' + S.aid + '\',' + S.dia + ',\'' + ejId + '\',\'peso\',this.value)">' +
-          '<span>Interv:</span><input class="fi-sm" type="number" step="0.5" value="' + (ej.intervalo || 2.5) + '" onchange="updEj(\'' + S.aid + '\',' + S.dia + ',\'' + ejId + '\',\'intervalo\',this.value)">' +
+          '<span>Peso:</span><input class="fi-sm" type="number" step="any" inputmode="decimal" value="' + ej.peso + '" onchange="updEj(\'' + S.aid + '\',' + S.dia + ',\'' + ejId + '\',\'peso\',this.value)">' +
+          '<span>Interv:</span><input class="fi-sm" type="number" step="any" inputmode="decimal" placeholder="-" value="' + (ej.intervalo || '') + '" onchange="updEj(\'' + S.aid + '\',' + S.dia + ',\'' + ejId + '\',\'intervalo\',this.value)">' +
           '</div>') : ajHTML + '<button class="btn bg" style="padding:2px 6px;font-size:9px;margin-top:3px;" onclick="ajustarPesoDesdeSemana(\'' + S.aid + '\',' + S.dia + ',\'' + ejId + '\',' + si + ',' + cs.peso + ')">Ajustar</button>';
         var descTxt = ej.descanso ? ('<span style="font-family:monospace;font-size:11px;color:var(--bl);">' + ej.descanso + 's</span>') : '—';
         h += '<tr draggable="true" data-ejid="' + ejId + '" ondragstart="dragEjStart(event,\'' + ejId + '\')" ondragover="dragEjOver(event)" ondrop="dragEjDrop(event,\'' + S.aid + '\',' + S.dia + ',\'' + ejId + '\')" ondragend="dragEjEnd(event)">' +
@@ -2270,7 +2291,7 @@ function openEditEjModal(aid, di, ejId) {
   el('edit-s').value = ej.series || 3;
   el('edit-r').value = ej.reps || 10;
   el('edit-p').value = ej.peso !== undefined ? ej.peso : 0;
-  el('edit-i').value = ej.intervalo || 2.5;
+  el('edit-i').value = ej.intervalo || '';
   el('edit-d').value = ej.descanso || '';
   el('edit-g').value = ej.grupo || '';
   if (el('edit-aprox')) el('edit-aprox').checked = !!ej.requiereAprox;
@@ -2290,8 +2311,8 @@ window.saveEditEj = async function() {
     link:     el('edit-l').value.trim(),
     series:   parseInt(el('edit-s').value) || 3,
     reps:     parseRepsInput(el('edit-r').value),
-    peso:     parseFloat(el('edit-p').value) || 0,
-    intervalo: parseFloat(el('edit-i').value) || 2.5,
+    peso:     r3(parseFloat(el('edit-p').value) || 0),
+    intervalo: r3(parseFloat(el('edit-i').value) || 0) || '',
     descanso: parseInt(el('edit-d').value) || null,
     grupo:    el('edit-g').value || null,
     requiereAprox: el('edit-aprox') ? el('edit-aprox').checked : false,
@@ -2316,8 +2337,8 @@ window.saveEj = async function() {
     nombre: n, musculo: v('ej-m'),
     series: parseInt(v('ej-s')) || 3,
     reps: parseRepsInput(v('ej-r')),
-    peso: parseFloat(v('ej-p')) || 0,
-    intervalo: parseFloat(v('ej-i')) || 2.5,
+    peso: r3(parseFloat(v('ej-p')) || 0),
+    intervalo: r3(parseFloat(v('ej-i')) || 0) || '',
     link: v('ej-l').trim(),
     obs: v('ej-ob').trim(),
     grupo: v('ej-g') || null,
@@ -2340,7 +2361,7 @@ window.delEj = async function(aid, di, ejId) {
 };
 
 window.updEj = async function(aid, di, ejId, k, val) {
-  var v2 = (k === 'series') ? (parseInt(val) || 0) : (k === 'reps') ? parseRepsInput(val) : (k === 'peso' || k === 'intervalo') ? (parseFloat(val) || 0) : val;
+  var v2 = (k === 'series') ? (parseInt(val) || 0) : (k === 'reps') ? parseRepsInput(val) : (k === 'peso' || k === 'intervalo') ? r3(parseFloat(val) || 0) : val;
   await FU(getDplanPath(aid) + '/' + di + '/ejercicios/' + ejId, { [k]: v2 });
   var a2 = S.alumnos[aid];
   var dplan2 = (S._ciclo === 'siguiente' && a2.dias_plan_siguiente) ? a2.dias_plan_siguiente : a2.dias_plan;
@@ -3600,6 +3621,21 @@ function avRenderDia(a) {
   });
   var si = S.avsem, isD = si === 5;
   var pre = (dia.pre && dia.pre[si]) ? dia.pre[si] : {};
+  // Estado del acordeon / confirmacion S1
+  var _avKey = S.uid + '|' + S.avdia + '|' + S.avsem;
+  if (S._avKey !== _avKey) { S._avKey = _avKey; S.avOpen = undefined; S.avDraft = {}; S.avErr = {}; S.avBanner = null; }
+  S.avDraft = S.avDraft || {}; S.avErr = S.avErr || {};
+  var visual = [], seenG = {};
+  ejs.forEach(function(kv) {
+    var e0 = kv[1];
+    if (!e0.grupo) visual.push(kv[0]);
+    else if (!seenG[e0.grupo]) { seenG[e0.grupo] = 1; ejs.forEach(function(k2) { if (k2[1].grupo === e0.grupo) visual.push(k2[0]); }); }
+  });
+  S._avVisual = visual;
+  if (S.avOpen === undefined) {
+    S.avOpen = null;
+    visual.some(function(id) { if (avIsPend(dia.ejercicios[id], si)) { S.avOpen = id; return true; } return false; });
+  }
   var preTot = calcPre(pre);
   var preClr2 = preTot===0?'var(--ac)':preTot<=2?'var(--am)':'var(--rd)';
   var preMod2 = preTot===0?'Sin modificador':preTot===1?'-1 rep S'+(si+2):preTot===2?'-2 reps S'+(si+2):'-2 reps/-peso S'+(si+2);
@@ -3618,7 +3654,9 @@ function avRenderDia(a) {
       '<span style="font-family:monospace;font-size:10px;color:'+(done2===ejs.length&&ejs.length>0?'var(--ac)':'var(--tx3)')+';">' + done2 + '/' + ejs.length + '</span>' +
       (done2===ejs.length&&ejs.length>0?'<span>✓</span>':'') + '</div>';
   }
-  var html = progBar + '<div style="background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r);padding:10px 14px;margin-bottom:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
+  var anyUnconf = (si === 0) && ejs.some(function(kv2) { return !kv2[1].conf_s1; });
+  var avBannerH = (S.avBanner && anyUnconf) ? '<div id="av-banner" style="background:rgba(255,77,106,.08);border:1px solid rgba(255,77,106,.35);border-radius:var(--r);padding:10px 14px;margin-bottom:10px;font-size:12px;color:var(--rd);">' + S.avBanner + '</div>' : '';
+  var html = avBannerH + progBar + '<div style="background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r);padding:10px 14px;margin-bottom:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
     '<span style="font-size:10px;color:var(--tx3);font-family:monospace;text-transform:uppercase;letter-spacing:.06em;">Pre S' + (si+1) + '</span>' +
     '<div style="display:flex;gap:5px;flex-wrap:wrap;">' + preH2 + '</div>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid var(--bd);">' +
@@ -3650,52 +3688,71 @@ function avRenderDia(a) {
         var mol = calcMolestia(pre);
         if (mol.dp !== 0 && cs.peso > 0) {
           var iv2 = parseFloat(ej.intervalo) || 2.5;
-          cs.peso = Math.max(0, parseFloat((cs.peso + mol.dp * iv2).toFixed(1)));
+          cs.peso = Math.max(0, r3(cs.peso + mol.dp * iv2));
         }
         if (mol.dr !== 0 && typeof cs.reps === 'number') cs.reps = Math.max(1, cs.reps + mol.dr);
         var perc=(ej.perc&&ej.perc[si]!=null)?ej.perc[si]:null;
         var desc2 = ej.descanso || 60;
+        var abierto = (S.avOpen === ejId);
+        var sinConf = (si === 0 && !ej.conf_s1);
+        var pesoTxt = (sinConf && !(parseFloat(ej.peso) > 0)) ? 'Peso por definir' : (cs.peso===0 ? 'Corporal' : cs.peso+'kg');
+        var badge = '';
+        if (sinConf) badge = '<span class="avx-b wait">Por confirmar</span>';
+        else if (!isD && perc != null) badge = '<span class="avx-b ok">Hecho · ' + perc + '</span>';
+        else if (!isD) badge = '<span class="avx-b">Pendiente</span>';
 
-        h += '<div style="background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r2);padding:12px 14px;margin-bottom:8px;">';
+        h += '<div class="avx' + (abierto?' open':'') + '" id="avx-' + ejId + '">';
 
-        // Encabezado: nombre + musculo + obs
-        h += '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;">' +
-          '<div><div style="font-weight:600;font-size:14px;">' + ej.nombre + '</div>' +
-          '<div style="font-size:10px;color:var(--tx3);font-family:monospace;">' + ej.musculo + '</div>' +
-          (ej.obs?'<div style="font-size:10px;color:var(--tx2);font-style:italic;margin-top:2px;">' + ej.obs.slice(0,80) + (ej.obs.length>80?'...':'') + '</div>':'') + '</div>' +
-          (ej.link?'<a class="vb" href="'+ej.link+'" target="_blank" style="flex-shrink:0;">▶</a>':'') +
-          '</div>';
+        // Fila compacta (siempre visible): nombre, series x reps · peso, video, estado
+        h += '<div class="avx-h" onclick="avToggle(\'' + ejId + '\')">' +
+          '<div class="avx-main"><div class="avx-n">' + ej.nombre + '</div>' +
+          '<div class="avx-sub">' + cs.series + ' × ' + cs.reps + ' · ' + pesoTxt + (isD?' · -40% series':'') + '</div></div>' +
+          (ej.link?'<a class="vb" href="'+ej.link+'" target="_blank" onclick="event.stopPropagation()" style="flex-shrink:0;">▶</a>':'') +
+          badge + '<span class="avx-chev">›</span></div>';
 
-        // Series / Reps / Peso en fila compacta
+        // Detalle (solo el abierto)
+        h += '<div class="avx-body">';
+        h += '<div style="font-size:10px;color:var(--tx3);font-family:monospace;">' + ej.musculo + '</div>' +
+          (ej.obs?'<div style="font-size:11px;color:var(--tx2);font-style:italic;margin:3px 0 8px;">' + ej.obs + '</div>':'<div style="margin-bottom:8px;"></div>');
+
         h += '<div style="display:flex;gap:16px;margin-bottom:8px;">' +
           '<div><div style="font-size:9px;color:var(--tx3);">SERIES</div><div style="font-family:monospace;font-weight:600;font-size:14px;">' + cs.series + (isD?'<span style="font-size:9px;color:var(--am);"> -40%</span>':'') + '</div></div>' +
           '<div><div style="font-size:9px;color:var(--tx3);">REPS</div><div style="font-family:monospace;font-weight:600;font-size:14px;">' + cs.reps + '</div></div>' +
           '<div><div style="font-size:9px;color:var(--tx3);">PESO</div><div style="font-family:monospace;font-weight:600;font-size:14px;color:var(--am);">' + (cs.peso===0?'Corporal':cs.peso+'kg') + '</div></div>' +
           '</div>';
 
-        // Descanso + timer
         h += '<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">' +
           '<div style="font-size:10px;color:var(--bl);">⏱ '+desc2+'s descanso</div>' +
           '<button onclick="startTimer('+desc2+')" style="font-size:10px;padding:3px 10px;background:var(--bl);color:#fff;border:none;border-radius:5px;cursor:pointer;">Iniciar</button>' +
           '</div>';
 
-        // Editar peso / intervalo (solo semana 1) o proponer ajuste (semanas siguientes)
         if (si === 0) {
-          h += '<div style="display:flex;gap:10px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--bd);">' +
-            '<div><div style="font-size:9px;color:var(--tx3);margin-bottom:2px;">Editar peso S1</div>' +
-            '<input type="number" min="0" step="0.5" value="'+cs.peso+'" style="width:70px;background:var(--bg3);border:1px solid var(--bd2);border-radius:5px;padding:5px 6px;font-size:12px;color:var(--am);text-align:center;" onchange="avEditPeso(\''+ejId+'\',this.value)"></div>' +
-            '<div><div style="font-size:9px;color:var(--tx3);margin-bottom:2px;">Intervalo kg</div>' +
-            '<input type="number" min="0" step="0.5" value="'+(ej.intervalo||2.5)+'" style="width:70px;background:var(--bg3);border:1px solid var(--bd2);border-radius:5px;padding:5px 6px;font-size:12px;color:var(--bl);text-align:center;" onchange="avEditIntervalo(\''+ejId+'\',this.value)"></div>' +
+          // Semana 1: confirmar peso e intervalo (obligatorio para finalizar el dia)
+          var dr0 = S.avDraft[ejId] || {};
+          var pV = dr0.p !== undefined ? dr0.p : (ej.conf_s1 ? ej.peso : (parseFloat(ej.peso) > 0 ? ej.peso : ''));
+          var iV = dr0.i !== undefined ? dr0.i : (ej.conf_s1 ? (ej.intervalo || '') : '');
+          var sug = (!ej.conf_s1 && parseFloat(ej.intervalo) > 0) ? parseFloat(ej.intervalo) : null;
+          var er0 = S.avErr[ejId] || '';
+          var inSt = 'width:84px;background:var(--bg3);border:1px solid var(--bd2);border-radius:6px;padding:7px 8px;font-size:14px;text-align:center;';
+          h += '<div style="margin-bottom:10px;padding:10px;border-radius:var(--r);border:1px solid ' + (ej.conf_s1?'rgba(61,255,160,.3)':'rgba(255,184,48,.45)') + ';background:' + (ej.conf_s1?'var(--ac2)':'rgba(255,184,48,.06)') + ';">' +
+            '<div style="font-size:11px;color:var(--tx2);margin-bottom:8px;line-height:1.4;">Semana 1: define con que peso trabajas y el <b>intervalo</b> (cuantos kg subes de una semana a otra). Si es peso corporal, escribe 0.</div>' +
+            '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">' +
+            '<div><div style="font-size:9px;color:var(--tx3);margin-bottom:2px;">Peso (kg)</div><input id="c1p-' + ejId + '" type="number" min="0" step="any" inputmode="decimal" value="' + pV + '" oninput="avDraft(\'' + ejId + '\',\'p\',this.value)" style="' + inSt + 'color:var(--am);"></div>' +
+            '<div><div style="font-size:9px;color:var(--tx3);margin-bottom:2px;">Intervalo (kg)</div><input id="c1i-' + ejId + '" type="number" min="0" step="any" inputmode="decimal" value="' + iV + '" oninput="avDraft(\'' + ejId + '\',\'i\',this.value)" style="' + inSt + 'color:var(--bl);"></div>' +
+            (sug !== null ? '<button class="btn bg sm" style="padding:7px 10px;font-size:11px;" onclick="avUsarSug(\'' + ejId + '\',' + sug + ')">Usar ' + sug + ' kg</button>' : '') +
+            '</div>' +
+            (sug !== null ? '<div style="font-size:10px;color:var(--tx3);margin-top:5px;">Tu profe sugiere un intervalo de ' + sug + ' kg.</div>' : '') +
+            (er0 ? '<div style="font-size:11px;color:var(--rd);margin-top:6px;">' + er0 + '</div>' : '') +
+            '<button class="btn ' + (ej.conf_s1?'bg':'bp') + '" style="width:100%;justify-content:center;margin-top:8px;padding:10px;font-size:13px;" onclick="avConfirmS1(\'' + ejId + '\')">' + (ej.conf_s1 ? '✓ Confirmado · Actualizar' : 'Confirmar peso e intervalo') + '</button>' +
             '</div>';
         } else {
           h += '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--bd);">' +
             '<span style="font-size:10px;color:var(--tx3);">Proponer ajuste peso:</span>' +
-            '<input type="number" min="0" step="0.5" value="' + cs.peso + '" style="width:60px;background:var(--bg3);border:1px solid var(--bd2);border-radius:5px;padding:4px 6px;font-size:12px;color:var(--am);text-align:center;" id="pp-' + ejId + '">' +
+            '<input type="number" min="0" step="any" inputmode="decimal" value="' + cs.peso + '" style="width:70px;background:var(--bg3);border:1px solid var(--bd2);border-radius:5px;padding:4px 6px;font-size:12px;color:var(--am);text-align:center;" id="pp-' + ejId + '">' +
             '<button class="btn bg sm" style="padding:4px 10px;font-size:11px;" onclick="avPropPeso(\'' + ejId + '\',' + si + ',\'' + ej.nombre + '\',' + cs.peso + ')">Enviar al profe</button>' +
             '</div>';
         }
 
-        // Percepcion — siempre abajo, full width, facil de tocar sin scroll
         if (!isD) {
           h += '<div style="font-size:9px;color:var(--tx3);margin-bottom:5px;">PERCEPCION S' + (si+1) + '</div>' +
             '<div class="prow" style="display:flex;gap:6px;">';
@@ -3705,7 +3762,7 @@ function avRenderDia(a) {
           h += '</div>' + (perc?'<div style="font-size:10px;color:var(--tx2);margin-top:4px;">✓ ' + PL[perc] + '</div>':'');
         }
 
-        h += '</div>';
+        h += '</div></div>';
       });
       if (titulo2) h += '</div>';
       return h;
@@ -3786,30 +3843,64 @@ function avRenderDia(a) {
   e.innerHTML = html;
 }
 
-window.avEditPeso = async function(ejId, val) {
-  var peso = parseFloat(val) || 0;
-  var di = S.avdia;
+// ── Mi Pauta: acordeon y confirmacion de semana 1 ───────────────────────────
+function avIsPend(ej, si) {
+  if (!ej) return false;
+  if (si === 0 && !ej.conf_s1) return true;
+  if (si !== 5 && !(ej.perc && ej.perc[si] != null)) return true;
+  return false;
+}
+function avScrollTo(id) {
+  setTimeout(function() {
+    var n = el(id ? 'avx-' + id : 'finalizar-dia-wrap');
+    if (n && n.scrollIntoView) n.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 60);
+}
+function avNext(curId) {
   var a = S.alumnos[S.uid];
-  var ejNombre = (a && a.dias_plan && a.dias_plan[di] && a.dias_plan[di].ejercicios && a.dias_plan[di].ejercicios[ejId]) ? a.dias_plan[di].ejercicios[ejId].nombre : 'ejercicio';
-  await FU('alumnos/' + S.uid + '/dias_plan/' + di + '/ejercicios/' + ejId, {peso: peso});
-  if (a.dias_plan && a.dias_plan[di] && a.dias_plan[di].ejercicios && a.dias_plan[di].ejercicios[ejId]) {
-    a.dias_plan[di].ejercicios[ejId].peso = peso;
-  }
-  await FP('notificaciones', { tipo:'peso', alumno:a.nombre, alumnoId:S.uid, ejercicio:ejNombre, valor:peso+'kg', fecha:new Date().toISOString(), leida:false });
-  toast('Peso actualizado');
+  var ejsO = (a && a.dias_plan && a.dias_plan[S.avdia] && a.dias_plan[S.avdia].ejercicios) || {};
+  var vis = S._avVisual || [], i = vis.indexOf(curId);
+  var order = vis.slice(i + 1).concat(vis.slice(0, i + 1));
+  for (var k = 0; k < order.length; k++) { if (avIsPend(ejsO[order[k]], S.avsem)) return order[k]; }
+  return null;
+}
+window.avToggle = function(id) {
+  S.avOpen = (S.avOpen === id) ? null : id;
+  avRenderDia(S.alumnos[S.uid]);
+  if (S.avOpen) avScrollTo(S.avOpen);
 };
-
-window.avEditIntervalo = async function(ejId, val) {
-  var intervalo = parseFloat(val) || 2.5;
-  var di = S.avdia;
-  var a = S.alumnos[S.uid];
-  var ejNombre = (a && a.dias_plan && a.dias_plan[di] && a.dias_plan[di].ejercicios && a.dias_plan[di].ejercicios[ejId]) ? a.dias_plan[di].ejercicios[ejId].nombre : 'ejercicio';
-  await FU('alumnos/' + S.uid + '/dias_plan/' + di + '/ejercicios/' + ejId, {intervalo: intervalo});
-  if (a.dias_plan && a.dias_plan[di] && a.dias_plan[di].ejercicios && a.dias_plan[di].ejercicios[ejId]) {
-    a.dias_plan[di].ejercicios[ejId].intervalo = intervalo;
-  }
-  await FP('notificaciones', { tipo:'intervalo', alumno:a.nombre, alumnoId:S.uid, ejercicio:ejNombre, valor:'intervalo '+intervalo+'kg', fecha:new Date().toISOString(), leida:false });
-  toast('Intervalo actualizado');
+window.avDraft = function(id, k, v) {
+  S.avDraft = S.avDraft || {};
+  S.avDraft[id] = S.avDraft[id] || {};
+  S.avDraft[id][k] = v;
+};
+window.avUsarSug = function(id, sug) {
+  var pi = el('c1p-' + id);
+  avDraft(id, 'p', pi ? pi.value : '');
+  avDraft(id, 'i', String(sug));
+  if (S.avErr) delete S.avErr[id];
+  avRenderDia(S.alumnos[S.uid]);
+};
+window.avConfirmS1 = async function(ejId) {
+  var a = S.alumnos[S.uid], di = S.avdia;
+  var ej = a && a.dias_plan && a.dias_plan[di] && a.dias_plan[di].ejercicios && a.dias_plan[di].ejercicios[ejId];
+  if (!ej) return;
+  var pi = el('c1p-' + ejId), ii = el('c1i-' + ejId);
+  var pTxt = pi ? pi.value.trim() : '', iTxt = ii ? ii.value.trim() : '';
+  var peso = parseFloat(pTxt), iv = parseFloat(iTxt), err = '';
+  if (pTxt === '' || isNaN(peso) || peso < 0) err = 'Escribe tu peso (0 si es peso corporal).';
+  else if (peso > 0 && (iTxt === '' || isNaN(iv) || iv <= 0)) err = 'Escribe el intervalo: cuantos kg subes de una semana a otra.';
+  S.avErr = S.avErr || {};
+  if (err) { S.avErr[ejId] = err; avDraft(ejId, 'p', pTxt); avDraft(ejId, 'i', iTxt); avRenderDia(a); return; }
+  delete S.avErr[ejId];
+  var upd = { peso: r3(peso), conf_s1: true };
+  if (peso > 0) upd.intervalo = r3(iv);
+  await FU('alumnos/' + S.uid + '/dias_plan/' + di + '/ejercicios/' + ejId, upd);
+  ej.peso = upd.peso; ej.conf_s1 = true;
+  if (upd.intervalo !== undefined) ej.intervalo = upd.intervalo;
+  if (S.avDraft) delete S.avDraft[ejId];
+  toast('Confirmado ✓');
+  avRenderDia(a);
 };
 
 window.avSetP = async function(ejId, si, val) {
@@ -3819,7 +3910,9 @@ window.avSetP = async function(ejId, si, val) {
   S.alumnos[S.uid].dias_plan[S.avdia].ejercicios[ejId].perc[si] = val;
   toast('Percepcion guardada');
   checkResumenSesion(S.alumnos[S.uid], S.avdia, si);
+  S.avOpen = avNext(ejId);
   avRenderDia(S.alumnos[S.uid]);
+  avScrollTo(S.avOpen);
 };
 
 window.avPre = async function(k) {
@@ -3846,6 +3939,24 @@ window.finalizarDia = async function() {
   var esDescarga = semActual2 >= totalSems2;
   var diasPlan2 = a.dias_plan || {};
   var diaData2 = diasPlan2[diaActual2];
+  if (semActual2 === 0 && diaData2 && diaData2.ejercicios) {
+    var sinConf = Object.entries(diaData2.ejercicios).filter(function(kv) { return !kv[1].conf_s1; });
+    if (sinConf.length > 0) {
+      var nombresSC = sinConf.map(function(kv) { return kv[1].nombre; });
+      S.avBanner = 'Antes de finalizar, confirma peso e intervalo en: ' + nombresSC.slice(0,3).join(', ') + (nombresSC.length>3 ? ' y ' + (nombresSC.length-3) + ' mas' : '') + '. Abre cada ejercicio y toca "Confirmar".';
+      var idsSC = sinConf.map(function(kv) { return kv[0]; });
+      var primero = (S._avVisual || []).filter(function(id) { return idsSC.indexOf(id) > -1; })[0] || idsSC[0];
+      S.avOpen = primero;
+      avRenderDia(a);
+      var bn = el('av-banner'); if (bn && bn.scrollIntoView) bn.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      var tc = el('toaster');
+      tc.innerHTML = '<div style="font-size:13px;font-weight:600;margin-bottom:4px;">Falta confirmar peso e intervalo</div>' +
+        '<div style="font-size:11px;opacity:.9;">' + nombresSC.slice(0,3).join(', ') + (nombresSC.length>3?' y '+(nombresSC.length-3)+' mas..':'') + '</div>';
+      tc.className = 'toast show terr';
+      setTimeout(function(){tc.className='toast';tc.textContent='';},5000);
+      return;
+    }
+  }
   if (!esDescarga && diaData2 && diaData2.ejercicios) {
     var sinPerc = [];
     Object.values(diaData2.ejercicios).forEach(function(ej) {
@@ -3899,6 +4010,12 @@ window.finalizarDia = async function() {
     }
   }
 
+  if (semActual === 0 && diaData2 && diaData2.ejercicios) {
+    var resumenS1 = Object.values(diaData2.ejercicios).map(function(ej) {
+      return ej.nombre + ' ' + (parseFloat(ej.peso) > 0 ? ej.peso + 'kg (+' + (ej.intervalo || '?') + ')' : 'corporal');
+    }).join(' · ');
+    await FP('notificaciones', { tipo:'peso', alumno:a.nombre, alumnoId:S.uid, ejercicio:'confirmo pesos Dia ' + (diaActual+1) + ' (S1)', valor:resumenS1, fecha:new Date().toISOString(), leida:false });
+  }
   await FP('alumnos/' + S.uid + '/sesiones', { fecha: new Date().toISOString().slice(0,10), dia: diaActual, sem: semActual });
   if (nextDia === null) {
     var nextSem = semActual + 1;
@@ -5222,9 +5339,9 @@ function calcProyeccion(a) {
       var prioridad = MUSCULO_PRIORIDAD[musculo] || 3;
       candidatos.push({
         nombre: ej.nombre, musculo: ej.musculo,
-        pesoActual: Math.round(pesoActual * 10) / 10,
-        pesoFuturo: Math.round(pesoProyectado * 10) / 10,
-        ganancia: Math.round(ganancia * 10) / 10,
+        pesoActual: r3(pesoActual),
+        pesoFuturo: r3(pesoProyectado),
+        ganancia: r3(ganancia),
         prioridad: prioridad
       });
     });
@@ -5500,9 +5617,10 @@ function renderNotifCard(containerId) {
           etiqueta = n.pesoAnterior + 'kg -> ' + n.pesoNuevo + 'kg (Sem ' + n.semana + ')';
           puedeAplicar = !!(n.aid && n.ejId && n.di != null);
         }
-        html2 += '<div style="display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--bd);">' +
+        var etLarga = (etiqueta || '').length > 34;
+        html2 += '<div style="display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--bd);' + (etLarga ? 'flex-wrap:wrap;' : '') + '">' +
           '<div style="flex:1;font-size:12px;"><b>' + n.alumno + '</b> - ' + n.ejercicio + '</div>' +
-          '<span style="font-size:12px;font-weight:600;color:var(--ac);">' + etiqueta + '</span>' +
+          '<span style="font-size:12px;font-weight:' + (etLarga ? '400' : '600') + ';color:' + (etLarga ? 'var(--tx2)' : 'var(--ac)') + ';' + (etLarga ? 'width:100%;order:3;line-height:1.4;' : '') + '">' + etiqueta + '</span>' +
           (puedeAplicar ? '<button class="btn bp sm" style="padding:3px 9px;font-size:10px;" onclick="ajustarPesoDesdeSemana(\'' + n.aid + '\',' + n.di + ',\'' + n.ejId + '\',' + (n.semana-1) + ',' + n.pesoNuevo + ')">Aplicar</button>' : '') +
           '</div>';
       });
@@ -6447,11 +6565,9 @@ window.toggleNavSec = function(labelEl) {
   var abierto = !sec.classList.contains('nsec-cerrada');
   if (abierto) {
     sec.classList.add('nsec-cerrada');
-    body.style.display = 'none';
     labelEl.textContent = labelEl.textContent.replace('▾', '▸');
   } else {
     sec.classList.remove('nsec-cerrada');
-    body.style.display = '';
     labelEl.textContent = labelEl.textContent.replace('▸', '▾');
   }
   var key = labelEl.textContent.replace('▾','').replace('▸','').trim();
@@ -6462,14 +6578,14 @@ window.toggleNavSec = function(labelEl) {
 };
 
 function restaurarNavAcordeon() {
+  var nav = document.querySelector('.sbnav');
+  if (nav) { nav.classList.add('no-anim'); setTimeout(function() { nav.classList.remove('no-anim'); }, 80); }
   var cerradas = JSON.parse(localStorage.getItem('hft-nav-cerradas') || '[]');
   document.querySelectorAll('.nsl-toggle').forEach(function(labelEl) {
     var key = labelEl.textContent.replace('▾','').replace('▸','').trim();
     if (cerradas.indexOf(key) > -1) {
       var sec = labelEl.parentElement;
-      var body = sec.querySelector('.nsec-body');
       sec.classList.add('nsec-cerrada');
-      body.style.display = 'none';
       labelEl.textContent = '▸ ' + key;
     }
   });
