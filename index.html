@@ -197,6 +197,16 @@ input,select,textarea,button{font-family:'Inter',sans-serif;}
 .tab.on{background:var(--bg4);border-color:var(--bd2);color:var(--tx);}
 .tab.desc{color:var(--am);}
 .tab.on.desc{background:rgba(255,184,48,.08);border-color:rgba(255,184,48,.2);}
+.hf-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;}
+.hf-chip{padding:6px 10px;font-size:12px;border-radius:7px;border:1px solid var(--bd2);background:var(--bg3);color:var(--tx);cursor:pointer;font-family:inherit;}
+.hf-chip:active{background:var(--ac2);border-color:var(--ac);}
+.hf-chip.on{background:var(--ac2);border-color:var(--ac);color:var(--ac);}
+.hf-mini{display:flex;gap:3px;}
+.hf-mini button{flex:1;padding:2px 0;font-size:11px;border-radius:5px;border:1px solid var(--bd2);background:var(--bg3);color:var(--tx);cursor:pointer;}
+.hf-sel{padding:2px 4px;font-size:10px;}
+.dia-mover{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-2px 0 10px;font-size:11px;color:var(--tx3);}
+.dia-mover button{padding:3px 10px;font-size:12px;border-radius:6px;border:1px solid var(--bd2);background:var(--bg3);color:var(--tx);cursor:pointer;}
+.tab[draggable="true"]{cursor:grab;}
 
 /* PERC */
 .prow{display:flex;gap:3px;}
@@ -464,6 +474,7 @@ input,select,textarea,button{font-family:'Inter',sans-serif;}
     </nav>
     <div class="sbf">
       <button class="tbtn" onclick="toggleTheme()" id="tbtn">☀️ Modo claro</button>
+      <div style="font-size:9px;color:var(--tx3);text-align:center;margin-top:4px;" id="build-tag">build 2026-11-15</div>
       <button class="lout" onclick="doLogout()">← Cerrar sesión</button>
     </div>
   </aside>
@@ -575,8 +586,8 @@ input,select,textarea,button{font-family:'Inter',sans-serif;}
           <button type="button" class="btn bg sm" style="padding:2px 8px;font-size:10px;" onclick="document.getElementById('ej-r').value='Fallo'">Fallo</button>
           <button type="button" class="btn bg sm" style="padding:2px 8px;font-size:10px;" onclick="document.getElementById('ej-r').value='RIR 1'">RIR 1</button>
         </div></div>
-      <div class="fg"><label class="fl">Peso kg</label><input class="fi" id="ej-p" type="number" min="0" step="any" inputmode="decimal" placeholder="60"></div>
-      <div class="fg"><label class="fl">Intervalo</label><input class="fi" id="ej-i" type="number" min="0" step="any" inputmode="decimal" placeholder="Vacio: lo define el alumno"></div>
+      <div class="fg"><label class="fl">Peso kg</label><input class="fi" id="ej-p" type="text" inputmode="decimal" autocomplete="off" oninput="dec(this)" placeholder="60"><div class="hf-chips"><button type="button" class="hf-chip" onclick="hfStep('ej-p',-2.5)">−2,5</button><button type="button" class="hf-chip" onclick="hfStep('ej-p',-0.5)">−0,5</button><button type="button" class="hf-chip" onclick="hfStep('ej-p',0.5)">+0,5</button><button type="button" class="hf-chip" onclick="hfStep('ej-p',2.5)">+2,5</button></div></div>
+      <div class="fg"><label class="fl">Intervalo</label><input class="fi" id="ej-i" type="text" inputmode="decimal" autocomplete="off" oninput="dec(this)" placeholder="Vacio: lo define el alumno"><div class="hf-chips"><button type="button" class="hf-chip" onclick="hfSet('ej-i',0.5,true)">0,5</button><button type="button" class="hf-chip" onclick="hfSet('ej-i',1,true)">1</button><button type="button" class="hf-chip" onclick="hfSet('ej-i',1.25,true)">1,25</button><button type="button" class="hf-chip" onclick="hfSet('ej-i',1.5,true)">1,5</button><button type="button" class="hf-chip" onclick="hfSet('ej-i',2,true)">2</button><button type="button" class="hf-chip" onclick="hfSet('ej-i',2.5,true)">2,5</button><button type="button" class="hf-chip" onclick="hfSet('ej-i',5,true)">5</button></div></div>
       <div class="fg"><label class="fl">Desc. s</label><input class="fi" id="ej-d" type="number" min="0" step="15" placeholder="90"></div>
     </div>
     <div class="fg" style="margin-bottom:8px;"><label class="fl">Biserie / Triserie</label><select class="fs" id="ej-g"><option value="">Sin agrupar</option><option value="A">Grupo A</option><option value="B">Grupo B</option><option value="C">Grupo C</option><option value="D">Grupo D</option><option value="E">Grupo E</option><option value="F">Grupo F</option><option value="G">Grupo G</option><option value="H">Grupo H</option></select></div>
@@ -665,7 +676,7 @@ input,select,textarea,button{font-family:'Inter',sans-serif;}
   <div class="modal" style="width:380px;">
     <div class="mt">Ajustar peso real</div>
     <div style="font-size:11px;color:var(--tx2);margin-bottom:10px;" id="ap-info"></div>
-    <div class="fg" style="margin-bottom:8px;"><label class="fl">Peso real (kg)</label><input class="fi" id="ap-peso" type="number" step="any" inputmode="decimal"></div>
+    <div class="fg" style="margin-bottom:8px;"><label class="fl">Peso real (kg)</label><input class="fi" id="ap-peso" type="text" inputmode="decimal" autocomplete="off" oninput="dec(this)"><div class="hf-chips"><button type="button" class="hf-chip" onclick="hfStep('ap-peso',-2.5)">−2,5</button><button type="button" class="hf-chip" onclick="hfStep('ap-peso',-0.5)">−0,5</button><button type="button" class="hf-chip" onclick="hfStep('ap-peso',0.5)">+0,5</button><button type="button" class="hf-chip" onclick="hfStep('ap-peso',2.5)">+2,5</button></div></div>
     <div style="font-size:10px;color:var(--tx3);margin-bottom:8px;">Las semanas anteriores no se ven afectadas.</div>
     <div class="mf">
       <button class="btn bg sm" onclick="closeM('m-ajustar-peso')">Cancelar</button>
@@ -761,8 +772,8 @@ input,select,textarea,button{font-family:'Inter',sans-serif;}
           <button type="button" class="btn bg sm" style="padding:2px 8px;font-size:10px;" onclick="document.getElementById('edit-r').value='Fallo'">Fallo</button>
           <button type="button" class="btn bg sm" style="padding:2px 8px;font-size:10px;" onclick="document.getElementById('edit-r').value='RIR 1'">RIR 1</button>
         </div></div>
-      <div class="fg"><label class="fl">Peso kg</label><input class="fi" id="edit-p" type="number" min="0" step="any" inputmode="decimal"></div>
-      <div class="fg"><label class="fl">Intervalo</label><input class="fi" id="edit-i" type="number" min="0" step="any" inputmode="decimal" placeholder="Vacio: lo define el alumno"></div>
+      <div class="fg"><label class="fl">Peso kg</label><input class="fi" id="edit-p" type="text" inputmode="decimal" autocomplete="off" oninput="dec(this)"><div class="hf-chips"><button type="button" class="hf-chip" onclick="hfStep('edit-p',-2.5)">−2,5</button><button type="button" class="hf-chip" onclick="hfStep('edit-p',-0.5)">−0,5</button><button type="button" class="hf-chip" onclick="hfStep('edit-p',0.5)">+0,5</button><button type="button" class="hf-chip" onclick="hfStep('edit-p',2.5)">+2,5</button></div></div>
+      <div class="fg"><label class="fl">Intervalo</label><input class="fi" id="edit-i" type="text" inputmode="decimal" autocomplete="off" oninput="dec(this)" placeholder="Vacio: lo define el alumno"><div class="hf-chips"><button type="button" class="hf-chip" onclick="hfSet('edit-i',0.5,true)">0,5</button><button type="button" class="hf-chip" onclick="hfSet('edit-i',1,true)">1</button><button type="button" class="hf-chip" onclick="hfSet('edit-i',1.25,true)">1,25</button><button type="button" class="hf-chip" onclick="hfSet('edit-i',1.5,true)">1,5</button><button type="button" class="hf-chip" onclick="hfSet('edit-i',2,true)">2</button><button type="button" class="hf-chip" onclick="hfSet('edit-i',2.5,true)">2,5</button><button type="button" class="hf-chip" onclick="hfSet('edit-i',5,true)">5</button></div></div>
       <div class="fg"><label class="fl">Desc. s</label><input class="fi" id="edit-d" type="number" min="0" step="15"></div>
     </div>
     <div class="fg" style="margin-bottom:8px;"><label class="fl">Biserie / Triserie / Circuito</label><select class="fs" id="edit-g"><option value="">Sin agrupar</option><option value="A">Grupo A</option><option value="B">Grupo B</option><option value="C">Grupo C</option><option value="D">Grupo D</option><option value="E">Grupo E</option><option value="F">Grupo F</option><option value="G">Grupo G</option><option value="H">Grupo H</option></select></div>
@@ -772,6 +783,16 @@ input,select,textarea,button{font-family:'Inter',sans-serif;}
   </div>
 </div>
 
+<div class="ov hidden" id="m-mover-dia">
+  <div class="modal" style="width:400px;">
+    <div class="mt">Mover día</div>
+    <p id="mover-dia-txt" style="font-size:13px;color:var(--tx2);margin-bottom:14px;line-height:1.5;"></p>
+    <div class="mf">
+      <button class="btn bg sm" onclick="closeM('m-mover-dia')">Cancelar</button>
+      <button class="btn bp sm" id="mover-dia-ok">Mover</button>
+    </div>
+  </div>
+</div>
 <div class="ov hidden" id="m-copy-day">
   <div class="modal">
     <div class="mt">Copiar ejercicios a otro día</div>
@@ -1882,6 +1903,9 @@ function renderEmpty() {
 
 // PROGRESION
 function r3(x) { return Math.round(x * 1000) / 1000; }
+// Acepta coma o punto como separador decimal (hay teclados que solo tienen uno)
+function pn(x) { return parseFloat(String(x == null ? '' : x).trim().replace(',', '.')); }
+window.dec = function(e) { var s = e.value.replace(/[^0-9.,]/g, ''); if (s !== e.value) e.value = s; };
 function calcPre(pre) {
   return ['sueno','estres','ayuno','sobre','dolor'].reduce(function(s, k) { return s + (pre && pre[k] ? 1 : 0); }, 0);
 }
@@ -2059,12 +2083,14 @@ function rPauta(a) {
   }).join('');
   var dayTabs = '';
   for (var d = 0; d < DIAS; d++) {
-    dayTabs += '<button class="tab' + (d === S.dia ? ' on' : '') + '" onclick="selDia(' + d + ')">Dia ' + (d + 1) + '</button>';
+    dayTabs += '<button class="tab' + (d === S.dia ? ' on' : '') + '" draggable="true" ondragstart="dragDiaStart(event,' + d + ')" ondragover="dragDiaOver(event)" ondragleave="dragDiaLeave(event)" ondragend="dragDiaEnd(event)" ondrop="dragDiaDrop(event,' + d + ')" onclick="selDia(' + d + ')">Dia ' + (d + 1) + '</button>';
   }
   var cicloActual = S._ciclo !== 'siguiente';
   e.innerHTML = '<div id="ciclo-tabs" style="display:flex;gap:0;margin-bottom:10px;border:1px solid var(--bd);border-radius:var(--r);overflow:hidden;max-width:280px;"></div>' +
     (!cicloActual ? '<div style="background:rgba(255,184,48,.08);border:1px solid rgba(255,184,48,.2);border-radius:var(--r);padding:7px 12px;margin-bottom:10px;font-size:11px;color:var(--am);">Armando PROXIMO CICLO — no afecta al alumno hasta activarlo</div>' : '') +
-    '<div class="tabs">' + semTabs + '</div><div class="tabs">' + dayTabs + '</div><div id="dia-c"></div>';
+    '<div class="tabs">' + semTabs + '</div><div class="tabs">' + dayTabs + '</div>' +
+    '<div class="dia-mover"><span>Mover Dia ' + (S.dia + 1) + ':</span><button onclick="moveDiaBy(-1)"' + (S.dia === 0 ? ' disabled' : '') + '>◀</button><button onclick="moveDiaBy(1)"' + (S.dia >= DIAS - 1 ? ' disabled' : '') + '>▶</button><span>o arrastra la pestaña de un dia sobre otro</span></div>' +
+    '<div id="dia-c"></div>';
   var cicloDiv = document.getElementById('ciclo-tabs');
   if (cicloDiv) {
     var btnA = document.createElement('button');
@@ -2206,8 +2232,10 @@ function rDiaProfe(a) {
         var s0inp = si === 0 ? ('<div style="display:grid;grid-template-columns:1fr 1fr;gap:3px;font-size:9px;color:var(--tx3);">' +
           '<span>Ser:</span><input class="fi-sm" type="number" value="' + ej.series + '" onchange="updEj(\'' + S.aid + '\',' + S.dia + ',\'' + ejId + '\',\'series\',this.value)">' +
           '<span>Reps:</span><input class="fi-sm" type="number" value="' + ej.reps + '" onchange="updEj(\'' + S.aid + '\',' + S.dia + ',\'' + ejId + '\',\'reps\',this.value)">' +
-          '<span>Peso:</span><input class="fi-sm" type="number" step="any" inputmode="decimal" value="' + ej.peso + '" onchange="updEj(\'' + S.aid + '\',' + S.dia + ',\'' + ejId + '\',\'peso\',this.value)">' +
-          '<span>Interv:</span><input class="fi-sm" type="number" step="any" inputmode="decimal" placeholder="-" value="' + (ej.intervalo || '') + '" onchange="updEj(\'' + S.aid + '\',' + S.dia + ',\'' + ejId + '\',\'intervalo\',this.value)">' +
+          '<span>Peso:</span><input id="rp-' + ejId + '" class="fi-sm" type="text" inputmode="decimal" autocomplete="off" oninput="dec(this)" value="' + ej.peso + '" onchange="updEj(\'' + S.aid + '\',' + S.dia + ',\'' + ejId + '\',\'peso\',this.value)">' +
+          '<span></span><div class="hf-mini">' + hfMini('rp-' + ejId) + '</div>' +
+          '<span>Interv:</span><input id="ri-' + ejId + '" class="fi-sm" type="text" inputmode="decimal" autocomplete="off" oninput="dec(this)" placeholder="-" value="' + (ej.intervalo || '') + '" onchange="updEj(\'' + S.aid + '\',' + S.dia + ',\'' + ejId + '\',\'intervalo\',this.value)">' +
+          '<span></span><select class="fi-sm hf-sel" onchange="hfSelIv(\'ri-' + ejId + '\',this)">' + hfSelOpts() + '</select>' +
           '</div>') : ajHTML + '<button class="btn bg" style="padding:2px 6px;font-size:9px;margin-top:3px;" onclick="ajustarPesoDesdeSemana(\'' + S.aid + '\',' + S.dia + ',\'' + ejId + '\',' + si + ',' + cs.peso + ')">Ajustar</button>';
         var descTxt = ej.descanso ? ('<span style="font-family:monospace;font-size:11px;color:var(--bl);">' + ej.descanso + 's</span>') : '—';
         h += '<tr draggable="true" data-ejid="' + ejId + '" ondragstart="dragEjStart(event,\'' + ejId + '\')" ondragover="dragEjOver(event)" ondrop="dragEjDrop(event,\'' + S.aid + '\',' + S.dia + ',\'' + ejId + '\')" ondragend="dragEjEnd(event)">' +
@@ -2311,8 +2339,8 @@ window.saveEditEj = async function() {
     link:     el('edit-l').value.trim(),
     series:   parseInt(el('edit-s').value) || 3,
     reps:     parseRepsInput(el('edit-r').value),
-    peso:     r3(parseFloat(el('edit-p').value) || 0),
-    intervalo: r3(parseFloat(el('edit-i').value) || 0) || '',
+    peso:     r3(pn(el('edit-p').value) || 0),
+    intervalo: r3(pn(el('edit-i').value) || 0) || '',
     descanso: parseInt(el('edit-d').value) || null,
     grupo:    el('edit-g').value || null,
     requiereAprox: el('edit-aprox') ? el('edit-aprox').checked : false,
@@ -2337,8 +2365,8 @@ window.saveEj = async function() {
     nombre: n, musculo: v('ej-m'),
     series: parseInt(v('ej-s')) || 3,
     reps: parseRepsInput(v('ej-r')),
-    peso: r3(parseFloat(v('ej-p')) || 0),
-    intervalo: r3(parseFloat(v('ej-i')) || 0) || '',
+    peso: r3(pn(v('ej-p')) || 0),
+    intervalo: r3(pn(v('ej-i')) || 0) || '',
     link: v('ej-l').trim(),
     obs: v('ej-ob').trim(),
     grupo: v('ej-g') || null,
@@ -2361,7 +2389,7 @@ window.delEj = async function(aid, di, ejId) {
 };
 
 window.updEj = async function(aid, di, ejId, k, val) {
-  var v2 = (k === 'series') ? (parseInt(val) || 0) : (k === 'reps') ? parseRepsInput(val) : (k === 'peso' || k === 'intervalo') ? r3(parseFloat(val) || 0) : val;
+  var v2 = (k === 'series') ? (parseInt(val) || 0) : (k === 'reps') ? parseRepsInput(val) : (k === 'peso' || k === 'intervalo') ? r3(pn(val) || 0) : val;
   await FU(getDplanPath(aid) + '/' + di + '/ejercicios/' + ejId, { [k]: v2 });
   var a2 = S.alumnos[aid];
   var dplan2 = (S._ciclo === 'siguiente' && a2.dias_plan_siguiente) ? a2.dias_plan_siguiente : a2.dias_plan;
@@ -2781,7 +2809,7 @@ function rVol(a) {
   Object.keys(MC).forEach(function(m) { tot[m] = 0; });
   Object.values(a.dias_plan || {}).forEach(function(d) {
     if (d.ejercicios) Object.values(d.ejercicios).forEach(function(ej) {
-      if (tot[ej.musculo] !== undefined) tot[ej.musculo] += ej.series;
+      volSumar(tot, ej, ej.series);
     });
   });
   var mx = Math.max.apply(null, Object.values(tot).concat([1]));
@@ -2790,15 +2818,15 @@ function rVol(a) {
     return '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">' +
       '<div style="font-size:11px;color:var(--tx2);width:90px;flex-shrink:0;">' + m.charAt(0)+m.slice(1).toLowerCase() + '</div>' +
       '<div style="flex:1;height:5px;background:var(--bg3);border-radius:3px;overflow:hidden;"><div style="width:' + Math.round(tot[m]/mx*100) + '%;height:100%;background:' + MC[m] + ';border-radius:3px;"></div></div>' +
-      '<div style="font-family:monospace;font-size:10px;color:var(--tx3);width:22px;text-align:right;">' + tot[m] + '</div></div>';
+      '<div style="font-family:monospace;font-size:10px;color:var(--tx3);width:28px;text-align:right;">' + fmtV(tot[m]) + '</div></div>';
   }).join('');
   var chips = Object.keys(MC).filter(function(m){return tot[m]>0;}).map(function(m) {
     return '<div style="background:var(--bg3);border:1px solid var(--bd);border-radius:var(--r);padding:10px;text-align:center;">' +
-      '<div style="font-family:monospace;font-size:18px;font-weight:500;color:' + MC[m] + ';">' + tot[m] + '</div>' +
+      '<div style="font-family:monospace;font-size:18px;font-weight:500;color:' + MC[m] + ';">' + fmtV(tot[m]) + '</div>' +
       '<div style="font-size:10px;color:var(--tx2);margin-top:2px;">' + m.charAt(0)+m.slice(1).toLowerCase() + '</div>' +
       '<div style="font-size:9px;color:var(--tx3);">' + (ts>0?Math.round(tot[m]/ts*100):0) + '%</div></div>';
   }).join('');
-  e.innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">' +
+  e.innerHTML = volSwitchHTML() + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">' +
     '<div class="card" style="margin-bottom:0;"><div class="ch"><span class="ct">Series por musculo</span></div><div class="cb">' + (bars||'<span style="color:var(--tx3);">Sin ejercicios</span>') + '</div></div>' +
     '<div class="card" style="margin-bottom:0;"><div class="ch"><span class="ct">Distribucion</span></div><div class="cb"><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">' + (chips||'<span style="color:var(--tx3);">Sin ejercicios</span>') + '</div></div></div>' +
     '</div>';
@@ -2932,7 +2960,7 @@ function rResumenMensual(a) {
   Object.keys(MC).forEach(function(m) { tot[m] = 0; });
   Object.values(a.dias_plan || {}).forEach(function(d) {
     if (d.ejercicios) Object.values(d.ejercicios).forEach(function(ej) {
-      if (tot[ej.musculo] !== undefined) tot[ej.musculo] += ej.series;
+      volSumar(tot, ej, ej.series);
     });
   });
   var mxVol = Math.max.apply(null, Object.values(tot).concat([1]));
@@ -2940,8 +2968,9 @@ function rResumenMensual(a) {
     return '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">' +
       '<div style="font-size:11px;color:var(--tx2);width:90px;flex-shrink:0;">' + m.charAt(0)+m.slice(1).toLowerCase() + '</div>' +
       '<div style="flex:1;height:7px;background:var(--bg3);border-radius:4px;overflow:hidden;"><div style="width:' + Math.round(tot[m]/mxVol*100) + '%;height:100%;background:' + MC[m] + ';border-radius:4px;"></div></div>' +
-      '<div style="font-family:\'DM Mono\',monospace;font-size:10px;color:var(--tx3);width:24px;text-align:right;">' + tot[m] + '</div></div>';
+      '<div style="font-family:\'DM Mono\',monospace;font-size:10px;color:var(--tx3);width:28px;text-align:right;">' + fmtV(tot[m]) + '</div></div>';
   }).join('');
+  if (volBars) volBars = '<div style="font-size:9px;color:var(--tx3);margin-bottom:6px;">Conteo ' + volModo() + ' (se cambia en Volumen o Resumen)</div>' + volBars;
 
   // Calendario de asistencia
   var diasSesion = {};
@@ -3450,8 +3479,7 @@ function avResumen(a) {
     var seriesPorMusculo = {};
     Object.values(diaData.ejercicios).forEach(function(ej) {
       var cs2 = calcSem(ej, si, a, diaHoy);
-      var m = ej.musculo || 'OTRO';
-      seriesPorMusculo[m] = (seriesPorMusculo[m] || 0) + cs2.series;
+      volSumar(seriesPorMusculo, ej, cs2.series, true);
     });
 
     var VOL_LANDMARKS = {
@@ -3470,15 +3498,15 @@ function avResumen(a) {
     var musculos = Object.keys(seriesPorMusculo).sort(function(x,y){ return seriesPorMusculo[y]-seriesPorMusculo[x]; });
     if (musculos.length) {
       var maxSeries = Math.max.apply(null, musculos.map(function(m){ return seriesPorMusculo[m]; }));
-      html += '<div class="card" style="margin-top:12px;"><div class="ch"><span class="ct">Series por grupo muscular</span></div><div style="padding:12px 14px;">';
+      html += '<div class="card" style="margin-top:12px;"><div class="ch"><span class="ct">Series por grupo muscular</span></div><div style="padding:12px 14px;">' + volSwitchHTML();
       musculos.forEach(function(m) {
         var s = seriesPorMusculo[m];
         var vol = clasificarVolumen(s);
         var pct = Math.max(8, Math.round((s / maxSeries) * 100));
         html += '<div style="margin-bottom:12px;">' +
           '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;">' +
-          '<span style="font-size:12px;font-weight:600;">' + m + '</span>' +
-          '<span style="font-size:12px;font-weight:600;color:' + vol.color + ';">' + s + ' series</span>' +
+          '<span style="font-size:12px;font-weight:600;">' + volLbl(m) + '</span>' +
+          '<span style="font-size:12px;font-weight:600;color:' + vol.color + ';">' + fmtV(s) + ' series</span>' +
           '</div>' +
           '<div style="background:var(--bg3);border-radius:6px;height:8px;overflow:hidden;">' +
           '<div style="width:' + pct + '%;height:100%;background:' + vol.color + ';border-radius:6px;"></div>' +
@@ -3737,10 +3765,12 @@ function avRenderDia(a) {
           h += '<div style="margin-bottom:10px;padding:10px;border-radius:var(--r);border:1px solid ' + (ej.conf_s1?'rgba(61,255,160,.3)':'rgba(255,184,48,.45)') + ';background:' + (ej.conf_s1?'var(--ac2)':'rgba(255,184,48,.06)') + ';">' +
             '<div style="font-size:11px;color:var(--tx2);margin-bottom:8px;line-height:1.4;">Semana 1: define con que peso trabajas y el <b>intervalo</b> (cuantos kg subes de una semana a otra). Si es peso corporal, escribe 0.</div>' +
             '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">' +
-            '<div><div style="font-size:9px;color:var(--tx3);margin-bottom:2px;">Peso (kg)</div><input id="c1p-' + ejId + '" type="number" min="0" step="any" inputmode="decimal" value="' + pV + '" oninput="avDraft(\'' + ejId + '\',\'p\',this.value)" style="' + inSt + 'color:var(--am);"></div>' +
-            '<div><div style="font-size:9px;color:var(--tx3);margin-bottom:2px;">Intervalo (kg)</div><input id="c1i-' + ejId + '" type="number" min="0" step="any" inputmode="decimal" value="' + iV + '" oninput="avDraft(\'' + ejId + '\',\'i\',this.value)" style="' + inSt + 'color:var(--bl);"></div>' +
+            '<div><div style="font-size:9px;color:var(--tx3);margin-bottom:2px;">Peso (kg)</div><input id="c1p-' + ejId + '" type="text" inputmode="decimal" autocomplete="off" value="' + pV + '" oninput="dec(this);avDraft(\'' + ejId + '\',\'p\',this.value)" style="' + inSt + 'color:var(--am);"></div>' +
+            '<div><div style="font-size:9px;color:var(--tx3);margin-bottom:2px;">Intervalo (kg)</div><input id="c1i-' + ejId + '" type="text" inputmode="decimal" autocomplete="off" value="' + iV + '" oninput="dec(this);avDraft(\'' + ejId + '\',\'i\',this.value)" style="' + inSt + 'color:var(--bl);"></div>' +
             (sug !== null ? '<button class="btn bg sm" style="padding:7px 10px;font-size:11px;" onclick="avUsarSug(\'' + ejId + '\',' + sug + ')">Usar ' + sug + ' kg</button>' : '') +
             '</div>' +
+            '<div style="font-size:10px;color:var(--tx3);margin-top:8px;">Ajustar peso:</div>' + hfPesoChips('c1p-' + ejId) +
+            '<div style="font-size:10px;color:var(--tx3);margin-top:6px;">Intervalo (toca uno o escribelo):</div>' + hfIvChips('c1i-' + ejId) +
             (sug !== null ? '<div style="font-size:10px;color:var(--tx3);margin-top:5px;">Tu profe sugiere un intervalo de ' + sug + ' kg.</div>' : '') +
             (er0 ? '<div style="font-size:11px;color:var(--rd);margin-top:6px;">' + er0 + '</div>' : '') +
             '<button class="btn ' + (ej.conf_s1?'bg':'bp') + '" style="width:100%;justify-content:center;margin-top:8px;padding:10px;font-size:13px;" onclick="avConfirmS1(\'' + ejId + '\')">' + (ej.conf_s1 ? '✓ Confirmado · Actualizar' : 'Confirmar peso e intervalo') + '</button>' +
@@ -3748,7 +3778,7 @@ function avRenderDia(a) {
         } else {
           h += '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--bd);">' +
             '<span style="font-size:10px;color:var(--tx3);">Proponer ajuste peso:</span>' +
-            '<input type="number" min="0" step="any" inputmode="decimal" value="' + cs.peso + '" style="width:70px;background:var(--bg3);border:1px solid var(--bd2);border-radius:5px;padding:4px 6px;font-size:12px;color:var(--am);text-align:center;" id="pp-' + ejId + '">' +
+            '<input type="text" inputmode="decimal" autocomplete="off" oninput="dec(this)" value="' + cs.peso + '" style="width:70px;background:var(--bg3);border:1px solid var(--bd2);border-radius:5px;padding:4px 6px;font-size:12px;color:var(--am);text-align:center;" id="pp-' + ejId + '">' +
             '<button class="btn bg sm" style="padding:4px 10px;font-size:11px;" onclick="avPropPeso(\'' + ejId + '\',' + si + ',\'' + ej.nombre + '\',' + cs.peso + ')">Enviar al profe</button>' +
             '</div>';
         }
@@ -3887,7 +3917,7 @@ window.avConfirmS1 = async function(ejId) {
   if (!ej) return;
   var pi = el('c1p-' + ejId), ii = el('c1i-' + ejId);
   var pTxt = pi ? pi.value.trim() : '', iTxt = ii ? ii.value.trim() : '';
-  var peso = parseFloat(pTxt), iv = parseFloat(iTxt), err = '';
+  var peso = pn(pTxt), iv = pn(iTxt), err = '';
   if (pTxt === '' || isNaN(peso) || peso < 0) err = 'Escribe tu peso (0 si es peso corporal).';
   else if (peso > 0 && (iTxt === '' || isNaN(iv) || iv <= 0)) err = 'Escribe el intervalo: cuantos kg subes de una semana a otra.';
   S.avErr = S.avErr || {};
@@ -4099,7 +4129,7 @@ window.avEnviarMsg = async function() {
 window.avPropPeso = async function(ejId, si, nombre, pesoAct) {
   var inp = el('pp-' + ejId);
   if (!inp) return;
-  var nuevo = parseFloat(inp.value);
+  var nuevo = pn(inp.value);
   if (nuevo === pesoAct) { toast('El peso es igual al actual','err'); return; }
   var notif = { tipo:'cambio_peso', alumno:S.alumnos[S.uid].nombre, aid:S.uid, di:S.avdia, ejId:ejId, ejercicio:nombre, pesoAnterior:pesoAct, pesoNuevo:nuevo, semana:si+1, fecha:new Date().toISOString(), leida:false };
   await FP('notificaciones', notif);
@@ -5615,13 +5645,14 @@ function renderNotifCard(containerId) {
         var puedeAplicar = false;
         if (n.tipo === 'cambio_peso') {
           etiqueta = n.pesoAnterior + 'kg -> ' + n.pesoNuevo + 'kg (Sem ' + n.semana + ')';
-          puedeAplicar = !!(n.aid && n.ejId && n.di != null);
+          puedeAplicar = !!(n.aid && n.ejId && n.di != null) && !n.aplicada;
         }
         var etLarga = (etiqueta || '').length > 34;
         html2 += '<div style="display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--bd);' + (etLarga ? 'flex-wrap:wrap;' : '') + '">' +
           '<div style="flex:1;font-size:12px;"><b>' + n.alumno + '</b> - ' + n.ejercicio + '</div>' +
           '<span style="font-size:12px;font-weight:' + (etLarga ? '400' : '600') + ';color:' + (etLarga ? 'var(--tx2)' : 'var(--ac)') + ';' + (etLarga ? 'width:100%;order:3;line-height:1.4;' : '') + '">' + etiqueta + '</span>' +
-          (puedeAplicar ? '<button class="btn bp sm" style="padding:3px 9px;font-size:10px;" onclick="ajustarPesoDesdeSemana(\'' + n.aid + '\',' + n.di + ',\'' + n.ejId + '\',' + (n.semana-1) + ',' + n.pesoNuevo + ')">Aplicar</button>' : '') +
+          (puedeAplicar ? '<button class="btn bp sm" style="padding:3px 9px;font-size:10px;" onclick="ajustarPesoDesdeSemana(\'' + n.aid + '\',' + n.di + ',\'' + n.ejId + '\',' + (n.semana-1) + ',' + n.pesoNuevo + ',\'' + kv[0] + '\')">Aplicar</button>' : '') +
+          ((n.tipo === 'cambio_peso' && n.aplicada) ? '<span style="font-size:10px;font-weight:700;color:var(--ac);">Aplicado ' + (n.pesoAplicado != null ? n.pesoAplicado + 'kg ' : '') + '✓</span>' : '') +
           '</div>';
       });
       html2 += '</div></div>';
@@ -5816,6 +5847,147 @@ window.toggleSidebar = function() {
     if (newIdx !== idx) avSet(AVV[newIdx]);
   }, { passive: true });
 })();
+
+// ── AYUDAS PARA PESO / INTERVALO (el teclado decimal del iPhone en es-CL solo trae coma) ──
+var HF_IVS = [[0.5,'0,5'],[1,'1'],[1.25,'1,25'],[1.5,'1,5'],[2,'2'],[2.5,'2,5'],[5,'5']];
+var HF_PST = [['−2,5',-2.5],['−0,5',-0.5],['+0,5',0.5],['+2,5',2.5]];
+window.hfSet = function(id, val, notify) {
+  var i = el(id); if (!i) return;
+  i.value = String(val);
+  i.dispatchEvent(new Event('input', { bubbles: true }));
+  if (notify) i.dispatchEvent(new Event('change', { bubbles: true }));
+};
+window.hfStep = function(id, delta) {
+  var i = el(id); if (!i) return;
+  var v = pn(i.value); if (isNaN(v)) v = 0;
+  window.hfSet(id, Math.max(0, r3(v + delta)), true);
+};
+window.hfSelIv = function(id, sel) { if (sel.value !== '') window.hfSet(id, sel.value, true); sel.value = ''; };
+function hfPesoChips(id) {
+  return '<div class="hf-chips">' + HF_PST.map(function(x) { return '<button type="button" class="hf-chip" onclick="hfStep(\'' + id + '\',' + x[1] + ')">' + x[0] + '</button>'; }).join('') + '</div>';
+}
+function hfIvChips(id) {
+  return '<div class="hf-chips">' + HF_IVS.map(function(x) { return '<button type="button" class="hf-chip" onclick="hfSet(\'' + id + '\',' + x[0] + ',true)">' + x[1] + '</button>'; }).join('') + '</div>';
+}
+function hfMini(id) {
+  return '<button type="button" onclick="hfStep(\'' + id + '\',-0.5)">−</button><button type="button" onclick="hfStep(\'' + id + '\',0.5)">+</button>';
+}
+function hfSelOpts() {
+  return '<option value="">Elegir…</option>' + HF_IVS.map(function(x) { return '<option value="' + x[0] + '">' + x[1] + '</option>'; }).join('');
+}
+
+// ── MOVER DIAS DE LA PAUTA ───────────────────────────────────────────────────
+var _dragDia = null;
+window.dragDiaStart = function(ev, d) { _dragDia = d; ev.dataTransfer.effectAllowed = 'move'; try { ev.dataTransfer.setData('text/plain', 'dia' + d); } catch (x) {} ev.currentTarget.style.opacity = '0.4'; };
+window.dragDiaOver = function(ev) { if (_dragDia === null) return; ev.preventDefault(); ev.currentTarget.style.outline = '1px dashed var(--ac)'; };
+window.dragDiaLeave = function(ev) { ev.currentTarget.style.outline = ''; };
+window.dragDiaEnd = function(ev) { ev.currentTarget.style.opacity = '1'; document.querySelectorAll('.tabs .tab').forEach(function(t) { t.style.outline = ''; }); };
+window.dragDiaDrop = function(ev, to) {
+  ev.preventDefault(); ev.currentTarget.style.outline = '';
+  var from = _dragDia; _dragDia = null;
+  if (from === null || from === to) return;
+  pedirMoverDia(from, to);
+};
+window.moveDiaBy = function(delta) {
+  var to = S.dia + delta;
+  if (to < 0 || to >= DIAS) return;
+  pedirMoverDia(S.dia, to);
+};
+function pedirMoverDia(from, to) {
+  var a = A(); if (!a || from === to) return;
+  var sig = S._ciclo === 'siguiente';
+  var semA = parseInt(a.sem_actual) || 0, diaA = parseInt(a.dia_actual) || 0;
+  if (sig || (semA === 0 && diaA === 0)) { hacerMoverDia(from, to); return; }
+  el('mover-dia-txt').innerHTML = 'Este alumno ya va en la <b>Semana ' + (semA + 1) + '</b> y le toca el <b>Dia ' + (diaA + 1) + '</b>. Mover el Dia ' + (from + 1) + ' a la posicion ' + (to + 1) + ' cambia el orden de sus sesiones. El dia se mueve completo (ejercicios, percepciones y pesos) y la sesion que le toca sigue siendo la misma.';
+  el('mover-dia-ok').onclick = function() { closeM('m-mover-dia'); hacerMoverDia(from, to); };
+  el('m-mover-dia').classList.remove('hidden');
+}
+async function hacerMoverDia(from, to) {
+  var aid = S.aid, a = S.alumnos[aid]; if (!a) return;
+  var sig = S._ciclo === 'siguiente';
+  var plan = (sig ? a.dias_plan_siguiente : a.dias_plan) || {};
+  var order = [];
+  for (var i = 0; i < DIAS; i++) order.push(i);
+  order.splice(from, 1); order.splice(to, 0, from);          // order[nuevo] = viejo
+  var map = {};
+  order.forEach(function(viejo, nuevo) { map[viejo] = nuevo; });
+  var nuevoPlan = {};
+  order.forEach(function(viejo, nuevo) { if (plan[viejo] !== undefined && plan[viejo] !== null) nuevoPlan[nuevo] = plan[viejo]; });
+  try {
+    await FS(getDplanPath(aid), nuevoPlan);
+    if (!sig) {
+      if (a.dia_actual !== undefined && map[parseInt(a.dia_actual)] !== undefined) await FU('alumnos/' + aid, { dia_actual: map[parseInt(a.dia_actual)] });
+      if (a.cardio_semana) {
+        var nc = {};
+        Object.keys(a.cardio_semana).forEach(function(k) { var m2 = map[parseInt(k)]; nc[m2 !== undefined ? m2 : k] = a.cardio_semana[k]; });
+        await FS('alumnos/' + aid + '/cardio_semana', nc);
+      }
+      var ns = await FG('notificaciones');
+      if (ns) {
+        for (var nid in ns) {
+          var n = ns[nid];
+          if (n && n.aid === aid && n.di != null && !n.aplicada && map[parseInt(n.di)] !== undefined && map[parseInt(n.di)] !== parseInt(n.di)) {
+            await FU('notificaciones/' + nid, { di: map[parseInt(n.di)] });
+          }
+        }
+      }
+    }
+    S.alumnos[aid] = await FG('alumnos/' + aid);
+    S.dia = to; S._selectedEjs = new Set();
+    rPauta(A());
+    toast('Dia ' + (from + 1) + ' movido a la posicion ' + (to + 1), 'ok');
+  } catch (e) {
+    console.error('Mover dia:', e);
+    toast('No se pudo mover el dia: ' + (e && e.message ? e.message : e), 'err');
+  }
+}
+
+// ── VOLUMEN POR MUSCULO: DIRECTO O FRACCIONADO ───────────────────────────────
+// Fraccionado: el musculo principal cuenta 1 serie y los sinergistas 0,5 (Pelland et al., Sports Med 2025).
+// El 0,5 es una aproximacion (heuristica), no una constante biologica.
+function volNorm(m) {
+  return String(m || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().trim();
+}
+var VOL_LBL = { CUADRICEPS: 'CUÁDRICEPS', BICEPS: 'BÍCEPS', TRICEPS: 'TRÍCEPS', GLUTEO: 'GLÚTEO' };
+function volLbl(m) { return VOL_LBL[m] || m; }
+function fmtV(n) { n = Math.round(n * 10) / 10; return (n % 1 === 0) ? String(n) : String(n).replace('.', ','); }
+function volModo() {
+  if (!S.volModo) { try { S.volModo = localStorage.getItem('hft-vol') || 'fraccionado'; } catch (e) { S.volModo = 'fraccionado'; } }
+  return S.volModo;
+}
+function volSinergistas(prim, nombre) {
+  var n = volNorm(nombre);
+  var t = function(re) { return re.test(n); };
+  if (prim === 'PECTORAL') return t(/APERTURA|PECK|CRUCE|VUELO|FLY|MARIPOSA/) ? [] : ['TRICEPS', 'HOMBRO'];
+  if (prim === 'HOMBRO') return t(/PRESS|ARNOLD|MILITAR/) && !t(/VUELO|ELEVACION|FACE|POSTERIOR/) ? ['TRICEPS'] : [];
+  if (prim === 'TRICEPS') return t(/FONDO|DIP/) ? ['PECTORAL', 'HOMBRO'] : [];
+  if (prim === 'ESPALDA') return t(/FACE ?PULL|PULLOVER|ENCOGIMIENTO|SHRUG/) ? [] : (t(/REMO|PULL ?DOWN|DOMINAD|JALON|ROW|CHIN/) ? ['BICEPS'] : []);
+  if (prim === 'CUADRICEPS') return t(/SENTADILLA|PRENSA|HACK|ESTOCADA|BULGARA|ZANCADA|GOBLET|STEP|SMITH/) ? ['GLUTEO'] : [];
+  if (prim === 'GLUTEO') return t(/ESTOCADA|ZANCADA|SENTADILLA|BULGARA|PRENSA|STEP/) ? ['CUADRICEPS'] : (t(/PESO MUERTO|RUMANO/) ? ['FEMORAL'] : []);
+  if (prim === 'FEMORAL') return t(/PESO MUERTO|RUMANO|BUENOS DIAS|GOOD MORNING|HIP HINGE/) ? ['GLUTEO'] : [];
+  return [];
+}
+function volSumar(tot, ej, series, abierto) {
+  var n = parseFloat(series) || 0; if (!n) return;
+  var prim = volNorm(ej.musculo);
+  var add = function(m, w) { if (tot[m] === undefined && !abierto) return; tot[m] = (tot[m] || 0) + w; };
+  add(prim, n);
+  if (volModo() === 'fraccionado') volSinergistas(prim, ej.nombre).forEach(function(m) { add(m, n * 0.5); });
+}
+window.setVolModo = function(m) {
+  S.volModo = m;
+  try { localStorage.setItem('hft-vol', m); } catch (e) {}
+  if (S.view === 'vol' && S.aid) rVol(A());
+  if (S.uid && S.avv === 'resumen' && S.alumnos[S.uid]) avResumen(S.alumnos[S.uid]);
+};
+function volSwitchHTML() {
+  var m = volModo();
+  return '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;">' +
+    '<span style="font-size:10px;color:var(--tx3);">Conteo:</span>' +
+    '<button type="button" class="hf-chip' + (m === 'directo' ? ' on' : '') + '" onclick="setVolModo(\'directo\')">Directo</button>' +
+    '<button type="button" class="hf-chip' + (m === 'fraccionado' ? ' on' : '') + '" onclick="setVolModo(\'fraccionado\')">Fraccionado</button>' +
+    '<span style="font-size:10px;color:var(--tx3);">' + (m === 'fraccionado' ? 'El musculo principal cuenta 1 serie y los sinergistas 0,5 (estimacion; Pelland et al., 2025).' : 'Solo cuenta el musculo principal.') + '</span></div>';
+}
 
 // ── ARRASTRAR EJERCICIOS PARA REORDENAR ──────────────────────────────────────
 var _dragEjId = null;
@@ -6219,8 +6391,8 @@ window.delBibMov = async function(id) {
 // como PWA (pantalla de inicio) - no deja escribir o no guarda el valor.
 // Ahora usa un modal propio de la app (mas confiable en todos los dispositivos).
 window._apCtx = null;
-window.ajustarPesoDesdeSemana = function(aid, di, ejId, si, pesoCalculado) {
-  window._apCtx = { aid: aid, di: di, ejId: ejId, si: si };
+window.ajustarPesoDesdeSemana = function(aid, di, ejId, si, pesoCalculado, notifId) {
+  window._apCtx = { aid: aid, di: di, ejId: ejId, si: si, notifId: notifId || null };
   el('ap-info').textContent = 'Peso real que quedo bien en Semana ' + (si+1) + ' (calculado: ' + pesoCalculado + 'kg).';
   el('ap-peso').value = pesoCalculado;
   el('m-ajustar-peso').classList.remove('hidden');
@@ -6231,7 +6403,7 @@ window.confirmAjustarPeso = async function() {
   var ctx = window._apCtx;
   if (!ctx) { closeM('m-ajustar-peso'); return; }
   var inp = el('ap-peso');
-  var val = parseFloat(inp ? inp.value : NaN);
+  var val = pn(inp ? inp.value : NaN);
   if (isNaN(val) || val < 0) { toast('Valor invalido', 'err'); return; }
 
   var aid = ctx.aid, di = ctx.di, ejId = ctx.ejId, si = ctx.si;
@@ -6240,14 +6412,25 @@ window.confirmAjustarPeso = async function() {
   var ej = dplan && dplan[di] && dplan[di].ejercicios && dplan[di].ejercicios[ejId];
   if (!ej) { closeM('m-ajustar-peso'); return; }
 
-  await FU(getDplanPath(aid) + '/' + di + '/ejercicios/' + ejId + '/pesoOverride/' + si, val);
-  if (!ej.pesoOverride) ej.pesoOverride = {};
-  ej.pesoOverride[si] = val;
+  try {
+    // OJO: FU usa update(), que solo acepta objetos. Un numero suelto lanzaba error y no guardaba nada.
+    await FS(getDplanPath(aid) + '/' + di + '/ejercicios/' + ejId + '/pesoOverride/' + si, val);
+    if (si === 0) await FS(getDplanPath(aid) + '/' + di + '/ejercicios/' + ejId + '/peso', val);
+    if (!ej.pesoOverride) ej.pesoOverride = {};
+    ej.pesoOverride[si] = val;
+    if (si === 0) ej.peso = val;
+    if (ctx.notifId) await FU('notificaciones/' + ctx.notifId, { aplicada: true, pesoAplicado: val, fecha_aplicada: new Date().toISOString(), leida: true });
+  } catch (e) {
+    console.error('Ajustar peso:', e);
+    toast('No se pudo guardar el peso: ' + (e && e.message ? e.message : e), 'err');
+    return;
+  }
 
   closeM('m-ajustar-peso');
   window._apCtx = null;
-  toast('Peso ajustado desde Semana ' + (si+1) + ' en adelante');
+  toast('Listo: ' + (ej.nombre || 'ejercicio') + ' queda en ' + val + ' kg desde la Semana ' + (si + 1), 'ok');
   if (S.aid === aid) rPauta(A());
+  if (document.getElementById('dash-global-container')) renderNotifCard('dash-global-container');
 };
 
 // ── MOVILIDAD EXTRA (sesiones aparte, fuera del ciclo de dias) ──────────────
