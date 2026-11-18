@@ -10,6 +10,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="HouseFit">
 <meta name="theme-color" content="#0d1117">
+<meta name="hft-app" content="1">
+<meta name="hft-build" content="2026-11-17">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#080C10;--bg2:#0D1218;--bg3:#131920;--bg4:#1A2230;--bg5:#212C3A;--bd:rgba(255,255,255,0.06);--bd2:rgba(255,255,255,0.12);--bd3:rgba(255,255,255,0.20);--tx:#E8EFF8;--tx2:#9AB2C8;--tx3:#6B8299;--ac:#3DFFA0;--ac2:rgba(61,255,160,0.08);--am:#FFB830;--bl:#3DB8FF;--pu:#9B7BFF;--rd:#FF4D6A;--r:10px;--r2:16px;--r3:24px;}
@@ -474,7 +476,7 @@ input,select,textarea,button{font-family:'Inter',sans-serif;}
     </nav>
     <div class="sbf">
       <button class="tbtn" onclick="toggleTheme()" id="tbtn">☀️ Modo claro</button>
-      <div style="font-size:9px;color:var(--tx3);text-align:center;margin-top:4px;" id="build-tag">build 2026-11-15</div>
+      <div style="font-size:9px;color:var(--tx3);text-align:center;margin-top:4px;" id="build-tag">build 2026-11-17</div>
       <button class="lout" onclick="doLogout()">← Cerrar sesión</button>
     </div>
   </aside>
@@ -1100,7 +1102,7 @@ input,select,textarea,button{font-family:'Inter',sans-serif;}
 <script type="module">
 
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
-import { getDatabase, ref, set, get, update, push, remove } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js';
+import { getDatabase, ref, set, get, update, push, remove, onValue } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js';
 
 // FIREBASE CONFIG
 const FC = {
@@ -1153,10 +1155,21 @@ applyTheme(S.theme);
 
 // FIREBASE HELPERS
 async function FG(p) { var s = await get(ref(db,p)); return s.exists() ? s.val() : null; }
-async function FS(p,v) { await set(ref(db,p),v); }
-async function FU(p,v) { await update(ref(db,p),v); }
-async function FP(p,v) { return await push(ref(db,p),v); }
-async function FR(p) { await remove(ref(db,p)); }
+// Sin conexion: no se escribe (en vez de quedar colgado) y se avisa
+var _ui = 0;
+['pointerdown','keydown','touchstart'].forEach(function(ev) { document.addEventListener(ev, function() { _ui = Date.now(); }, true); });
+window.addEventListener('unhandledrejection', function(e) { if (e.reason && e.reason.message === 'offline') e.preventDefault(); });
+function offGuard() {
+  if (S.offline || S.conn === false) {
+    if (Date.now() - _ui < 2000) toast('Sin conexión: no se puede guardar. Inténtalo cuando tengas señal','err');
+    throw new Error('offline');
+  }
+}
+function FGT(p, ms) { return Promise.race([FG(p), new Promise(function(_, rej) { setTimeout(function() { rej(new Error('timeout')); }, ms || 7000); })]); }
+async function FS(p,v) { offGuard(); await set(ref(db,p),v); }
+async function FU(p,v) { offGuard(); await update(ref(db,p),v); }
+async function FP(p,v) { offGuard(); return await push(ref(db,p),v); }
+async function FR(p) { offGuard(); await remove(ref(db,p)); }
 
 // TOAST
 function toast(msg, type) {
@@ -1599,6 +1612,74 @@ document.querySelectorAll('.ov').forEach(function(m) {
   m.addEventListener('click', function(e) { if (e.target === m) m.classList.add('hidden'); });
 });
 
+// ── SIN CONEXION: copia local, aviso, reintento y aviso de actualizacion ──
+var HFT_BUILD = '2026-11-17';
+var _snapT = 0;
+function snapKey(uid) { return 'hft-snap-' + uid; }
+function snapSave() {
+  try {
+    if (S.offline || S.modo !== 'alumno' || !S.uid || !S.alumnos[S.uid]) return;
+    var n = Date.now(); if (n - _snapT < 2000) return; _snapT = n;
+    localStorage.setItem(snapKey(S.uid), JSON.stringify({ t: n, d: S.alumnos[S.uid] }));
+  } catch (e) {}
+}
+function snapLoad(uid) { try { var r = localStorage.getItem(snapKey(uid)); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
+function snapClear() { try { Object.keys(localStorage).filter(function(k) { return k.indexOf('hft-snap-') === 0; }).forEach(function(k) { localStorage.removeItem(k); }); } catch (e) {} }
+function fmtSnap(t) { var d = new Date(t); return d.getDate() + '/' + (d.getMonth() + 1) + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+function barEl(id, bg, fg) {
+  var b = el(id);
+  if (!b) { b = document.createElement('div'); b.id = id; b.style.cssText = 'position:fixed;left:0;right:0;z-index:9999;display:none;align-items:center;justify-content:space-between;gap:10px;font-size:12px;padding:6px 12px;background:' + bg + ';color:' + fg + ';'; document.body.appendChild(b); }
+  return b;
+}
+function offBar(show, txt) {
+  var b = barEl('offbar', '#FFB830', '#111'); b.style.top = '0'; b.style.paddingTop = 'calc(env(safe-area-inset-top,0px) + 6px)';
+  b.style.display = show ? 'flex' : 'none';
+  if (show) b.innerHTML = '<span>' + txt + '</span><button class="btn sm" style="background:#111;color:#fff;" onclick="hftRetry()">Reintentar</button>';
+}
+function updBar() {
+  var b = barEl('updbar', '#3DFFA0', '#080C10'); b.style.bottom = '0'; b.style.paddingBottom = 'calc(env(safe-area-inset-bottom,0px) + 8px)'; b.style.display = 'flex';
+  b.innerHTML = '<span>Hay una actualización del app.</span><button class="btn sm" style="background:#080C10;color:#fff;" onclick="location.reload()">Actualizar</button>';
+}
+window.hftRetry = async function() {
+  if (S.modo !== 'alumno' || !S.uid) { offBar(false); return; }
+  try {
+    var f = await FGT('alumnos/' + S.uid, 7000);
+    if (!f) throw new Error('sin datos');
+    S.alumnos[S.uid] = f; S.offline = false; S._fbdown = false; S.conn = true;
+    offBar(false); renderAV(); toast('Conexión recuperada: datos actualizados', 'ok');
+  } catch (e) { toast('Sigue sin conexión', 'err'); }
+};
+window.addEventListener('online', function() { if (S.offline) window.hftRetry(); });
+var _cT = null;
+try {
+  onValue(ref(db, '.info/connected'), function(snap) {
+    if (snap.val() === true) {
+      clearTimeout(_cT); S.conn = true;
+      if (S.offline) window.hftRetry(); else if (S.modo) offBar(false);
+    } else {
+      clearTimeout(_cT);
+      _cT = setTimeout(function() { S.conn = false; if (!S.offline && S.modo) offBar(true, 'Sin conexión · lo que cambies no se guarda hasta que vuelva la señal'); }, 4000);
+    }
+  });
+} catch (e) {}
+var _lastChk = 0;
+window.hftCheckUpdate = async function(force) {
+  try {
+    if (!navigator.onLine || S.offline) return;
+    var n = Date.now(); if (!force && n - _lastChk < 600000) return; _lastChk = n;
+    var r = await fetch(location.pathname + '?v=' + n, { cache: 'no-store' }); if (!r.ok) return;
+    var t = await r.text(); if (t.indexOf('name="hft-app"') < 0) return;
+    var m = t.match(/name="hft-build" content="([^"]+)"/);
+    if (m && m[1] !== HFT_BUILD) updBar();
+  } catch (e) {}
+};
+document.addEventListener('visibilitychange', function() { if (document.visibilityState === 'visible') window.hftCheckUpdate(); });
+setTimeout(function() { window.hftCheckUpdate(); }, 8000);
+if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+  var regSW = function() { navigator.serviceWorker.register('sw.js').catch(function() {}); };
+  if (document.readyState === 'complete') regSW(); else window.addEventListener('load', regSW);
+}
+
 // SESION PERSISTENTE
 async function restoreSession() {
   var raw = localStorage.getItem('hft-session');
@@ -1608,6 +1689,7 @@ async function restoreSession() {
   if (!sess || !sess.modo) return false;
 
   if (sess.modo === 'profe') {
+    if (S._fbdown) { showErr('Sin conexión: el panel del profe necesita conexión.'); return false; }
     S.modo = 'profe';
     el('login').classList.add('hidden');
     el('app').classList.remove('hidden');
@@ -1619,13 +1701,22 @@ async function restoreSession() {
   }
 
   if (sess.modo === 'alumno' && sess.uid) {
-    var found = await FG('alumnos/' + sess.uid);
+    var found = null, offl = false, snapT = 0;
+    if (!navigator.onLine) S._fbdown = true;
+    if (!S._fbdown) { try { found = await FGT('alumnos/' + sess.uid, 6000); } catch (e) { S._fbdown = true; } }
+    if (S._fbdown) {
+      var sn = snapLoad(sess.uid);
+      if (sn && sn.d) { found = sn.d; offl = true; snapT = sn.t; }
+      else { showErr('Sin conexión y sin copia guardada. Abre el app una vez con conexión para guardar tu pauta.'); return false; }
+    }
     if (!found) { localStorage.removeItem('hft-session'); return false; }
     S.modo = 'alumno'; S.uid = sess.uid; S.alumnos[sess.uid] = found;
+    if (offl) S.offline = true;
     el('login').classList.add('hidden');
     el('alumno-app').classList.remove('hidden');
     el('av-name').textContent = found.nombre;
     renderAV();
+    if (offl) offBar(true, 'Sin conexión · pauta guardada el ' + fmtSnap(snapT) + ' · solo lectura');
     return true;
   }
   return false;
@@ -1633,8 +1724,9 @@ async function restoreSession() {
 
 // INIT
 async function init() {
-  var bib = await FG('biblioteca');
-  if (bib) S.bibx = Object.values(bib);
+  await Promise.resolve(); // deja terminar de cargar el resto del script antes de dibujar (sin red todo es instantaneo)
+  if (!navigator.onLine) S._fbdown = true;
+  else { try { var bib = await FGT('biblioteca', 5000); if (bib) S.bibx = Object.values(bib); } catch (e) { S._fbdown = true; } }
   el('ls').classList.add('hidden');
   var restored = await restoreSession();
   if (!restored) {
@@ -1694,6 +1786,7 @@ function showErr(msg) { el('lerr').textContent = msg; el('lerr').classList.remov
 
 window.doLogout = function() {
   S.modo = null; S.uid = null; S.aid = null; S.alumnos = {};
+  snapClear(); S.offline = false; offBar(false);
   localStorage.removeItem('hft-session');
   ['app','alumno-app'].forEach(function(id) { el(id).classList.add('hidden'); });
   el('login').classList.remove('hidden');
@@ -3360,6 +3453,7 @@ var AVV = ['resumen','pauta','cardio','movextra','eval','pesos','cal','msgs','eq
 var AVL = ['Resumen','Mi Pauta','Mi Cardio','Mi Movilidad','Evaluaciones','Mis Pesos','Calendario','Mensajes','Mi Equipo','Lesiones','Beneficios','Mis Creditos','Mi Nutricion','Mi Ficha'];
 
 function renderAV() {
+  snapSave();
   var a = S.alumnos[S.uid];
   el('av-nav').innerHTML = AVL.map(function(l, i) {
     return '<button class="avn' + (S.avv === AVV[i] ? ' on' : '') + '" onclick="avSet(\'' + AVV[i] + '\')">' + l + '</button>';
