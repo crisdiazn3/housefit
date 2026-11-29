@@ -1,7 +1,7 @@
 // HouseFit - service worker (modo sin conexion)
 // Guarda el app y las librerias de Firebase en el celular para que abra sin señal
 // o cuando una red bloquee github.io. Los datos NO pasan por aqui.
-var VER = 'hft-2026-11-17';
+var VER = 'hft-2026-11-24-cd';
 var SCOPE = self.registration.scope;
 
 function esApp(texto) { return texto.indexOf('name="hft-app"') >= 0; }
